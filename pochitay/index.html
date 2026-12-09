@@ -28,7 +28,7 @@
       font: 16px/1.55 Inter, system-ui, sans-serif;
     }
     a { color: inherit; }
-    a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
     header { border-bottom: 1px solid var(--line); }
     .header-inner {
       width: min(1280px, calc(100% - 32px));
@@ -60,7 +60,7 @@
     .projects:hover { color: var(--text); }
     main { padding: clamp(32px, 8vh, 85px) 16px 40px; }
     .product {
-      width: min(100%, 660px);
+      width: min(100%, 1060px);
       margin-inline: auto;
       padding: clamp(23px, 5vw, 42px);
       border: 1px solid var(--line);
@@ -72,33 +72,78 @@
     .product p { margin: 16px 0 0; color: var(--muted); }
     .product .intro { margin-top: 16px; color: var(--text); font-size: 17px; }
     .product h2 { margin: 0; font-size: clamp(22px, 5vw, 26px); line-height: 1.25; letter-spacing: -.025em; }
-    .formats { margin-top: 16px; color: var(--muted); }
-    .formats summary { display: block; list-style: none; cursor: pointer; border-radius: var(--radius); }
-    .formats summary::-webkit-details-marker { display: none; }
-    .format-label { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-    .format-label::after {
-      content: "";
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      margin-inline: 8px 3px;
-      border-right: 1.5px solid currentColor;
-      border-bottom: 1.5px solid currentColor;
-      vertical-align: 3px;
-      transform: rotate(45deg);
+    .product-content {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      grid-template-areas: "intro screens" "customization screens";
+      column-gap: clamp(22px, 4vw, 44px);
+      row-gap: 24px;
     }
-    .formats[open] .format-label::after { transform: rotate(225deg); vertical-align: 0; }
-    .formats summary:hover .format-label { color: #ffd65c; }
-    .formats ul {
-      margin: 12px 0 0;
-      padding: 12px 14px 12px 34px;
+    .opening { grid-area: intro; }
+    .customization { grid-area: customization; padding-top: 22px; border-top: 1px solid var(--line); }
+    .screens {
+      grid-area: screens;
+      align-self: start;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(9px, 2vw, 16px);
+    }
+    .screens figure { margin: 0; }
+    .screens a { display: block; border-radius: 12px; }
+    .screens img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--bg);
+    }
+    .screens a:hover img { border-color: var(--accent); }
+    .screens figcaption { margin-top: 8px; color: var(--muted); font-size: 13px; }
+    .format-trigger {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--accent);
+      font: inherit;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+    .format-trigger:hover { color: #ffd65c; }
+    .formats-dialog {
+      width: min(480px, calc(100% - 32px));
+      max-height: calc(100dvh - 32px);
+      padding: clamp(18px, 5vw, 28px);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--text);
+      box-shadow: 0 18px 40px rgb(0 0 0 / 45%);
+      overscroll-behavior: contain;
+    }
+    .formats-dialog::backdrop { background: rgb(0 0 0 / 67%); }
+    body:has(.formats-dialog[open]) { overflow: hidden; }
+    .formats-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .formats-heading h2 { margin: 0; font-size: 22px; line-height: 1.25; }
+    .formats-heading form { margin: 0; }
+    .close-dialog {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
       border: 1px solid var(--line);
       border-radius: var(--radius);
       background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
     }
-    .formats li + li { margin-top: 6px; }
-    .formats li strong { color: var(--text); }
-    .customization, .get-app { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); }
+    .close-dialog:hover { border-color: var(--accent); }
+    .formats-dialog ul { margin: 16px 0 0; padding-left: 20px; color: var(--muted); }
+    .formats-dialog li + li { margin-top: 8px; }
+    .formats-dialog li strong { color: var(--text); }
+    .get-app { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); }
     .product .get-app p:first-child { margin-top: 0; }
     .download {
       width: fit-content;
@@ -116,6 +161,14 @@
     }
     .download:hover { background: #ffd65c; }
     .product .meta { margin-top: 10px; font: 12px/1.6 var(--mono); }
+    @media (max-width: 760px) {
+      .product { max-width: 660px; }
+      .product-content {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "intro" "screens" "customization";
+      }
+      .screens { width: min(100%, 410px); margin-inline: auto; }
+    }
     @media (max-width: 500px) {
       .download { width: 100%; justify-content: center; }
     }
@@ -135,24 +188,34 @@
   </header>
   <main>
     <article class="product">
-      <h1>Почитаем?</h1>
-      <p class="intro"><strong>Сделал бесплатную читалку для всех и каждого. Так сказать, читателем для читателей.</strong></p>
-      <p>Можно открыть отдельный файл или разрешить pochitay искать книги по всему устройству. Для меня автопоиск важен: скачал книгу, открыл библиотеку, и она уже там. Серии лежат вместе, книги можно собрать в свои группы, а недавно открытые легко найти снова.</p>
-      <details class="formats">
-        <summary>Читалка открывает EPUB, FB2, PDF, MOBI, DjVu, TXT, CBZ и <strong class="format-label">другие форматы</strong>.</summary>
-        <ul>
-          <li><strong>Электронные книги</strong> — EPUB, FB2, FB2.ZIP, FBZ, FB3, MOBI, PRC, AZW, AZW3.</li>
-          <li><strong>Документы и комиксы</strong> — PDF, DjVu (DJVU, DJV), CBZ, CBR (RAR4).</li>
-          <li><strong>Текст и офисные документы</strong> — TXT, MD, HTML, HTM, XHTML, RTF, DOC, DOCX, ODT, CHM.</li>
-          <li><strong>Архивы с книгами</strong> — ZIP и RAR4.</li>
-        </ul>
-      </details>
-      <section class="customization" aria-labelledby="customization-heading">
-        <h2 id="customization-heading">Максимальная кастомизация</h2>
-        <p>Подбери шрифт, размер текста, поля, фон и оформление. Можно выбрать бумажную текстуру для чтения днём, тёмную тему для вечера или поставить своё изображение. Листай касанием по краю экрана или плавно прокручивай текст. Мне особенно нравится прокрутка: читаешь как в браузере.</p>
-        <p>Ещё прикольная фича — перелистывание кнопками громкости. А на совместимых Samsung книгой можно управлять на расстоянии с помощью S Pen. У себя проверил на Galaxy S24 Ultra.</p>
-        <p>Хочется сохранить удачную фразу? Выдели её, добавь в закладки и оставь заметку. А если ушёл в другую главу или случайно далеко пролистал книгу, кнопка возврата приведёт обратно к тому месту, где ты читал.</p>
-      </section>
+      <div class="product-content">
+        <div class="opening">
+          <h1>Почитаем?</h1>
+          <p class="intro"><strong>Сделал бесплатную читалка для всех и каждого. Так сказать, читателем для читателей</strong></p>
+          <p>Можно открыть отдельный файл или разрешить приложению искать книги на всём устройстве, что немаловажно - все современные ридеры прогнулись под стандарт play market. Серии лежат вместе, книги можно собрать в свои группы, а недавно открытые легко найти снова.</p>
+          <p>Читалка открывает EPUB, FB2, PDF, MOBI, DjVu, TXT, CBZ и <button id="formats-trigger" class="format-trigger" type="button" aria-haspopup="dialog" aria-controls="formats">другие форматы</button></p>
+        </div>
+        <div class="screens" role="group" aria-label="Скриншоты pochitay">
+          <figure>
+            <a href="./reading.png" target="_blank" rel="noopener" aria-label="Открыть скриншот чтения в полном размере">
+              <img src="./reading.png" width="720" height="1600" alt="Демонстрационная книга «Окно на север» в pochitay">
+            </a>
+            <figcaption>Чтение</figcaption>
+          </figure>
+          <figure>
+            <a href="./reading-settings.png" target="_blank" rel="noopener" aria-label="Открыть скриншот настроек в полном размере">
+              <img src="./reading-settings.png" width="720" height="1600" alt="Настройки оформления текста и фона в pochitay">
+            </a>
+            <figcaption>Настройки чтения</figcaption>
+          </figure>
+        </div>
+        <section class="customization" aria-labelledby="customization-heading">
+          <h2 id="customization-heading">Максимальная кастомизация</h2>
+          <p>Подбери шрифт, размер текста, поля, фон и дизайн. Можно выбрать бумажную текстуру для чтения днём и тёмную тему для вечера, а можно вообще поставить кастомное изображение. Листать можно как касанием по краю экрана, таки плавно прокручивать текст (мне очень нравится - как в браузере)</p>
+          <p>Ещё прикольная фича - назначить перелистывание на кнопки громкости. А на совместимых Samsung книгой можно управлять и с помощью S Pen. (У меня s24u, более поздние модели стилус не поддерживают)</p>
+          <p>Хочется сохранить удачную фразу? Выдели её, добавь в закладки и оставь заметку. А если ушёл в другую главу или далеко прокрутил книгу, кнопка возврата поможет вернуться к прежнему месту, теперь случайное пролистывание не собьёт с изначальной точки</p>
+        </section>
+      </div>
       <div class="get-app">
         <p>Скачай pochitay и открой книгу, которую давно хотел почитать.</p>
         <a class="download" href="./pochitay-0.18.34.apk" download>
@@ -163,5 +226,34 @@
       </div>
     </article>
   </main>
+  <dialog id="formats" class="formats-dialog" aria-labelledby="formats-heading">
+    <div class="formats-heading">
+      <h2 id="formats-heading">Поддерживаемые форматы</h2>
+      <form method="dialog">
+        <button class="close-dialog" type="submit" aria-label="Закрыть список форматов" autofocus>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </form>
+    </div>
+    <ul>
+      <li><strong>Электронные книги</strong> — EPUB, FB2, FB2.ZIP, FBZ, FB3, MOBI, PRC, AZW, AZW3.</li>
+      <li><strong>Документы и комиксы</strong> — PDF, DjVu (DJVU, DJV), CBZ, CBR (RAR4).</li>
+      <li><strong>Текст и офисные документы</strong> — TXT, MD, HTML, HTM, XHTML, RTF, DOC, DOCX, ODT, CHM.</li>
+      <li><strong>Архивы с книгами</strong> — ZIP и RAR4.</li>
+    </ul>
+  </dialog>
+  <script>
+    const formats = document.getElementById('formats');
+    const trigger = document.getElementById('formats-trigger');
+
+    trigger.addEventListener('click', () => formats.showModal());
+    formats.addEventListener('close', () => trigger.focus({ preventScroll: true }));
+    formats.addEventListener('click', event => {
+      if (event.target !== formats) return;
+      const bounds = formats.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right ||
+          event.clientY < bounds.top || event.clientY > bounds.bottom) formats.close();
+    });
+  </script>
 </body>
 </html>
