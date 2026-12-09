@@ -9,6 +9,7 @@ function books_normalize(array $raw): array {
     $book['status'] = isset(BOOK_STATUSES[$raw['status'] ?? '']) ? $raw['status'] : 'planned';
     $book['genres'] = coll_clean_tags($raw['genres'] ?? []);
     $book['finished'] = (string)($raw['finished'] ?? '');
+    $book['seriesRead'] = $raw['seriesRead'] ?? null;
     $book['draft'] = ($raw['draft'] ?? false) === true;
     $book['owner'] = (string)($raw['owner'] ?? '');
     $book['revision'] = (int)($raw['revision'] ?? 0);
@@ -105,12 +106,20 @@ function books_save(array $input, array $user): array {
     if (!isset(BOOK_STATUSES[$input['status'] ?? ''])) throw new InvalidArgumentException('Выбери статус чтения.');
     $finished = (string)($input['finished'] ?? '');
     if (!books_valid_finished($finished)) throw new InvalidArgumentException('Проверь дату завершения. Можно указать только день, месяц или год.');
+    $seriesRead = $input['seriesRead'] ?? null;
+    if ($seriesRead === '') $seriesRead = null;
+    if (is_string($seriesRead) && preg_match('/^[0-9]+$/D', $seriesRead)) {
+        $seriesRead = filter_var(ltrim($seriesRead, '0') ?: '0', FILTER_VALIDATE_INT);
+    }
+    if ($seriesRead !== null && (!is_int($seriesRead) || $seriesRead < 0 || $seriesRead > 9007199254740991)) {
+        throw new InvalidArgumentException('Укажи целое неотрицательное количество прочитанных книг в серии.');
+    }
     $publish = ($input['publish'] ?? false) === true;
     if ($publish && (trim($input['title']) === '' || trim($input['description']) === '')) throw new InvalidArgumentException('Для библиотеки нужны название и автор.');
     $newCover = null;
     if (isset($input['coverData']) && $input['coverData'] !== '') $newCover = books_store_cover((string)$input['coverData']);
     try {
-        return books_mutate(function (array &$items) use ($input, $id, $user, $publish, $finished, $newCover) {
+        return books_mutate(function (array &$items) use ($input, $id, $user, $publish, $finished, $seriesRead, $newCover) {
             $idx = null;
             foreach ($items as $i => $it) if ($it['id'] === $id) { $idx = $i; break; }
             $old = $idx === null ? null : $items[$idx];
@@ -132,6 +141,7 @@ function books_save(array $input, array $user): array {
             $book['id'] = $id;
             $book['status'] = $input['status'];
             $book['finished'] = $finished;
+            if (array_key_exists('seriesRead', $input)) $book['seriesRead'] = $seriesRead;
             $book['draft'] = $draft;
             $book['owner'] = $old['owner'] ?? (string)$user['id'];
             $book['created'] = $old['created'] ?? date('c');

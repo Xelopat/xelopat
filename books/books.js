@@ -40,6 +40,10 @@
     return c;
   }
   function badge(book) { const n = node('span', config.statuses[book.status], 'bk-badge'); n.dataset.status = book.status; return n; }
+  function appendReadingBadges(container, book) {
+    container.append(badge(book));
+    if (book.seriesRead != null) container.append(node('span', 'В серии прочитано: ' + book.seriesRead, 'bk-badge'));
+  }
   function matches(b, except = '') {
     return (!filter.q || lower(b.title + ' ' + b.description).includes(lower(filter.q))) &&
       (except === 'status' || !filter.status || b.status === filter.status) &&
@@ -88,7 +92,7 @@
       const card = button('', () => openView(book.id, true), 'bk-card'); card.dataset.book = book.id;
       card.append(cover(book));
       const body = node('div', undefined, 'bk-card-body'); body.append(node('h3', book.title), node('div', book.description, 'bk-author'));
-      const meta = node('div', undefined, 'bk-chips bk-card-meta'); meta.append(badge(book));
+      const meta = node('div', undefined, 'bk-chips bk-card-meta'); appendReadingBadges(meta, book);
       for (const genre of book.genres) meta.append(node('span', genre, 'bk-badge'));
       for (const tag of book.tags) meta.append(node('span', tag, 'bk-badge bk-personal-tag'));
       body.append(meta);
@@ -106,7 +110,8 @@
     viewing = book;
     const content = $('bkViewContent'); content.replaceChildren();
     const top = node('div', undefined, 'bk-view-top'), info = node('div');
-    info.append(node('h2', book.title), node('div', book.description, 'bk-author'), badge(book));
+    const meta = node('div', undefined, 'bk-chips bk-view-meta'); appendReadingBadges(meta, book);
+    info.append(node('h2', book.title), node('div', book.description, 'bk-author'), meta);
     if (book.status === 'read') info.append(node('div', book.finished ? 'Прочитано ' + dateText(book.finished) : 'Дата прочтения не указана', 'bk-hint'));
     top.append(cover(book), info); content.append(top);
     const tags = node('div', undefined, 'bk-chips');
@@ -183,7 +188,7 @@
   if (start.get('item')) openView(start.get('item'));
   if (!config.editor) return;
   const form = $('bkForm'), dialog = $('bkEditor');
-  const fields = ['title', 'description', 'status', 'finished', 'details'];
+  const fields = ['title', 'description', 'status', 'finished', 'details', 'seriesRead'];
   function pendingTags() {
     return Object.fromEntries([...form.querySelectorAll('.bk-tag-field')].map(box => [box.dataset.field, box.querySelector('input').value]));
   }
@@ -246,7 +251,7 @@
   function openEditor(book = null, recovery = null) {
     edit = structuredClone(book || { id: newId(), revision: 0, draft: true, title: '', description: '', status: 'planned', finished: '', details: '', genres: [], tags: [], coverUrl: '' });
     editKey = recovery?.key || backupKey(edit.id); dirty = !!recovery; serial = 0; conflict = false; closing = false; localSafe = true;
-    form.reset(); for (const key of fields) form.elements[key].value = edit[key];
+    form.reset(); for (const key of fields) form.elements[key].value = edit[key] ?? '';
     form.querySelectorAll('.bk-tag-field').forEach(box => { box.querySelector('input').value = recovery?.pending?.[box.dataset.field] || ''; renderTagField(box); });
     $('bkAuthors').replaceChildren(...unique(items.map(b => b.description).filter(Boolean)).sort(cmp).map(a => { const o = node('option'); o.value = a; return o; }));
     fillDateParts();

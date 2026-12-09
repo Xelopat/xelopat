@@ -16,6 +16,9 @@
 .bk-heading .page-title { margin:0; font-size:24px; }
 .bk-actions { justify-content:flex-start; gap:8px; }
 .bk-heading .bk-actions button { font-size:14px; }
+.bk-reader-link { display:inline-flex; align-items:center; min-height:40px; padding:9px 10px; border:1px solid var(--line); border-radius:var(--radius-lg); color:var(--accent); background:var(--panel-2); font-size:14px; text-decoration:none; }
+.bk-reader-link:hover { background:var(--panel-hover); }
+.bk-reader-link:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
 .bk-layout { display:grid; grid-template-columns:320px minmax(0, 1fr); gap:14px; align-items:start; }
 .bk-panel { background:var(--panel); border:1px solid var(--line); border-radius:var(--radius-lg); padding:12px; box-shadow:var(--shadow); min-width:0; }
 .bk-sidebar { padding:18px 12px; }
@@ -100,6 +103,9 @@
   .bk-editor .bk-dialog-foot button { font-size:14px; }
 }
 @media(max-width:380px) { .bk-sidebar { grid-template-columns:1fr; } }
+.bk-series { max-width:240px; margin-bottom:20px; }
+.bk-view-meta { margin:14px 0; }
+.bk-view-meta .bk-badge { margin:0; }
 .bk-date { margin-bottom:20px; font-size:13px; color:var(--muted); }
 .bk-date-parts { display:grid; grid-template-columns:minmax(60px,1fr) minmax(110px,2fr) minmax(90px,1fr); gap:10px; margin:8px 0; }
 .bk-date-parts label { display:flex; flex-direction:column; gap:7px; min-width:0; }
