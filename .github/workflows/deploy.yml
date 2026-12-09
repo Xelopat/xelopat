@@ -86,3 +86,40 @@ jobs:
             --exclude-from=".deployignore" \
             -e "ssh -i ~/.ssh/deploy_key -p $PORT -o IdentitiesOnly=yes" \
             ./ "${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/"
+
+      - name: Add two confirmed books to the shelf
+        run: |
+          PORT="${DEPLOY_PORT:-22}"
+          ssh -i ~/.ssh/deploy_key -p "$PORT" "${DEPLOY_USER}@${DEPLOY_HOST}" "cd '${DEPLOY_PATH}' && php" <<'PHP'
+          <?php
+          declare(strict_types=1);
+
+          $_SERVER['DOCUMENT_ROOT'] = getcwd();
+          require 'includes/books_lib.php';
+
+          if (!is_file(coll_file('books'))) {
+              throw new RuntimeException('Existing book shelf is missing.');
+          }
+
+          $confirmed = [
+              'Повесть о настоящем человеке' => 'Борис Полевой',
+              'Цветы для Элджернона' => 'Дэниел Киз',
+          ];
+
+          $added = books_mutate(function (array &$items) use ($confirmed): int {
+              $titles = array_map(fn($item) => coll_lower(trim($item['title'])), $items);
+              $count = 0;
+              foreach ($confirmed as $title => $author) {
+                  if (in_array(coll_lower($title), $titles, true)) continue;
+                  $items[] = books_normalize([
+                      'title' => $title,
+                      'description' => $author,
+                      'status' => 'read',
+                      'revision' => 1,
+                  ]);
+                  $count++;
+              }
+              return $count;
+          });
+          echo "Books added: " . $added . PHP_EOL;
+          PHP
