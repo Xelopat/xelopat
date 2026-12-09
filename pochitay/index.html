@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#151518">
-  <meta name="description" content="pochitay — читалка для Android. Свои книги, гибкие настройки текста и чтение вслух. Скачайте APK.">
+  <meta name="description" content="pochitay — бесплатная читалка для Android. Автопоиск книг, настройка текста и фона, закладки и управление через S Pen.">
   <title>pochitay — читалка для Android</title>
   <link rel="canonical" href="https://pochitay.xelopat.ru/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231e1e25'/%3E%3Cpath d='M16 10c-3-3-6-3-10-3v16c4 0 7 0 10 3 3-3 6-3 10-3V7c-4 0-7 0-10 3Zm0 0v16' fill='none' stroke='%23f9c940' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -28,7 +28,7 @@
       font: 16px/1.55 Inter, system-ui, sans-serif;
     }
     a { color: inherit; }
-    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
     header { border-bottom: 1px solid var(--line); }
     .header-inner {
       width: min(1280px, calc(100% - 32px));
@@ -69,13 +69,44 @@
       box-shadow: 0 18px 40px rgb(0 0 0 / 24%);
     }
     h1 { margin: 0; font-size: clamp(36px, 8vw, 56px); line-height: 1.08; letter-spacing: -.045em; }
-    .intro { max-width: 46ch; margin: 12px 0 24px; color: var(--muted); font-size: 17px; }
+    .product p { margin: 16px 0 0; color: var(--muted); }
+    .product .intro { margin-top: 16px; color: var(--text); font-size: 17px; }
+    .product h2 { margin: 0; font-size: clamp(22px, 5vw, 26px); line-height: 1.25; letter-spacing: -.025em; }
+    .formats { margin-top: 16px; color: var(--muted); }
+    .formats summary { display: block; list-style: none; cursor: pointer; border-radius: var(--radius); }
+    .formats summary::-webkit-details-marker { display: none; }
+    .format-label { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+    .format-label::after {
+      content: "";
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-inline: 8px 3px;
+      border-right: 1.5px solid currentColor;
+      border-bottom: 1.5px solid currentColor;
+      vertical-align: 3px;
+      transform: rotate(45deg);
+    }
+    .formats[open] .format-label::after { transform: rotate(225deg); vertical-align: 0; }
+    .formats summary:hover .format-label { color: #ffd65c; }
+    .formats ul {
+      margin: 12px 0 0;
+      padding: 12px 14px 12px 34px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--bg);
+    }
+    .formats li + li { margin-top: 6px; }
+    .formats li strong { color: var(--text); }
+    .customization, .get-app { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); }
+    .product .get-app p:first-child { margin-top: 0; }
     .download {
       width: fit-content;
       min-height: 46px;
       display: inline-flex;
       align-items: center;
       gap: 10px;
+      margin-top: 16px;
       padding: 9px 16px;
       background: var(--accent);
       color: var(--bg);
@@ -84,14 +115,8 @@
       text-decoration: none;
     }
     .download:hover { background: #ffd65c; }
-    .meta { margin: 10px 0 0; color: var(--muted); font: 12px/1.6 var(--mono); }
-    .features { margin: 28px 0 0; padding: 0; border-top: 1px solid var(--line); }
-    .feature { display: grid; grid-template-columns: 152px 1fr; gap: 12px; padding: 13px 0; }
-    .feature + .feature { border-top: 1px solid var(--line); }
-    dt { font-weight: 650; }
-    dd { margin: 0; color: var(--muted); }
+    .product .meta { margin-top: 10px; font: 12px/1.6 var(--mono); }
     @media (max-width: 500px) {
-      .feature { grid-template-columns: 1fr; gap: 3px; }
       .download { width: 100%; justify-content: center; }
     }
   </style>
@@ -110,18 +135,32 @@
   </header>
   <main>
     <article class="product">
-      <h1>pochitay</h1>
-      <p class="intro">Читалка для Android. Открывайте свои книги офлайн и продолжайте с того же места.</p>
-      <a class="download" href="./pochitay-0.18.34.apk" download>
-        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
-        Скачать APK
-      </a>
-      <p class="meta">0.18.34 · 2,56 МБ · Android 8.0 и новее</p>
-      <dl class="features">
-        <div class="feature"><dt>Свои книги</dt><dd>EPUB, FB2, PDF, MOBI и другие форматы.</dd></div>
-        <div class="feature"><dt>Свой ритм</dt><dd>Прокрутка или страницы, настройка шрифта и фона, закладки и цитаты.</dd></div>
-        <div class="feature"><dt>Чтение вслух</dt><dd>Системная озвучка продолжает читать при погашенном экране.</dd></div>
-      </dl>
+      <h1>Почитаем?</h1>
+      <p class="intro"><strong>Сделал бесплатную читалку для всех и каждого. Так сказать, читателем для читателей.</strong></p>
+      <p>Можно открыть отдельный файл или разрешить pochitay искать книги по всему устройству. Для меня автопоиск важен: скачал книгу, открыл библиотеку, и она уже там. Серии лежат вместе, книги можно собрать в свои группы, а недавно открытые легко найти снова.</p>
+      <details class="formats">
+        <summary>Читалка открывает EPUB, FB2, PDF, MOBI, DjVu, TXT, CBZ и <strong class="format-label">другие форматы</strong>.</summary>
+        <ul>
+          <li><strong>Электронные книги</strong> — EPUB, FB2, FB2.ZIP, FBZ, FB3, MOBI, PRC, AZW, AZW3.</li>
+          <li><strong>Документы и комиксы</strong> — PDF, DjVu (DJVU, DJV), CBZ, CBR (RAR4).</li>
+          <li><strong>Текст и офисные документы</strong> — TXT, MD, HTML, HTM, XHTML, RTF, DOC, DOCX, ODT, CHM.</li>
+          <li><strong>Архивы с книгами</strong> — ZIP и RAR4.</li>
+        </ul>
+      </details>
+      <section class="customization" aria-labelledby="customization-heading">
+        <h2 id="customization-heading">Максимальная кастомизация</h2>
+        <p>Подбери шрифт, размер текста, поля, фон и оформление. Можно выбрать бумажную текстуру для чтения днём, тёмную тему для вечера или поставить своё изображение. Листай касанием по краю экрана или плавно прокручивай текст. Мне особенно нравится прокрутка: читаешь как в браузере.</p>
+        <p>Ещё прикольная фича — перелистывание кнопками громкости. А на совместимых Samsung книгой можно управлять на расстоянии с помощью S Pen. У себя проверил на Galaxy S24 Ultra.</p>
+        <p>Хочется сохранить удачную фразу? Выдели её, добавь в закладки и оставь заметку. А если ушёл в другую главу или случайно далеко пролистал книгу, кнопка возврата приведёт обратно к тому месту, где ты читал.</p>
+      </section>
+      <div class="get-app">
+        <p>Скачай pochitay и открой книгу, которую давно хотел почитать.</p>
+        <a class="download" href="./pochitay-0.18.34.apk" download>
+          <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+          Скачать для Android
+        </a>
+        <p class="meta">APK · версия 0.18.34 · 2,56 МБ · Android 8.0 и новее</p>
+      </div>
     </article>
   </main>
 </body>
