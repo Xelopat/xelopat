@@ -60,6 +60,9 @@ try {
     http_response_code(503);
     exit('Библиотека временно недоступна. Попробуй обновить страницу позже.');
 }
+$publicItems = array_map(fn($book) => books_public($book, $editor), $items);
+$published = array_values(array_filter($publicItems, fn($book) => !$book['draft']));
+$initial = books_page_list($published, $_SERVER['QUERY_STRING'] ?? '');
 $site_page_title = 'Книги — xelopat';
 include $_SERVER['DOCUMENT_ROOT'] . '/header.php';
 ?>
@@ -83,7 +86,36 @@ include $_SERVER['DOCUMENT_ROOT'] . '/header.php';
     <section class="bk-panel bk-list-panel" aria-labelledby="bkListLabel">
       <h2 id="bkListLabel">Список</h2>
       <div class="bk-sort"><span id="bkSortLabel">Порядок</span><div id="bkSort" role="group" aria-labelledby="bkSortLabel"><button type="button" data-sort="read" aria-pressed="true">Прочитанные сначала</button><button type="button" data-sort="added" aria-pressed="false">Недавно добавленные</button><button type="button" data-sort="title" aria-pressed="false">По названию</button><button type="button" data-sort="author" aria-pressed="false">По автору</button></div></div>
-      <div id="bkGrid" class="bk-grid"></div><div id="bkEmpty" class="bk-empty" hidden></div>
+      <div id="bkGrid" class="bk-grid">
+        <?php foreach ($initial as $book): ?>
+          <button type="button" class="bk-card" data-book="<?= h($book['id']) ?>">
+            <div class="bk-cover">
+              <?php if ($book['coverUrl'] !== ''): ?>
+                <img src="<?= h($book['coverUrl']) ?>" alt="" loading="lazy">
+              <?php else: ?>
+                <div class="bk-cover-placeholder"><?= h($book['title'] ?: 'Книга') ?></div>
+              <?php endif; ?>
+            </div>
+            <div class="bk-card-body">
+              <h3><?= h($book['title']) ?></h3>
+              <div class="bk-author"><?= h($book['description']) ?></div>
+              <div class="bk-chips bk-card-meta">
+                <span class="bk-badge" data-status="<?= h($book['status']) ?>"><?= h(BOOK_STATUSES[$book['status']]) ?></span>
+                <?php if ($book['seriesRead'] !== null): ?><span class="bk-badge">В серии прочитано: <?= h((string)$book['seriesRead']) ?></span><?php endif; ?>
+                <?php foreach ($book['genres'] as $genre): ?><span class="bk-badge"><?= h($genre) ?></span><?php endforeach; ?>
+                <?php foreach ($book['tags'] as $tag): ?><span class="bk-badge bk-personal-tag"><?= h($tag) ?></span><?php endforeach; ?>
+              </div>
+              <?php if ($book['details'] !== ''): ?><p class="bk-note"><?= h($book['details']) ?></p><?php endif; ?>
+              <?php if ($book['status'] === 'read' && $book['finished'] !== ''): ?>
+                <div class="bk-card-date"><?= h(books_finished_text($book['finished'])) ?></div>
+              <?php endif; ?>
+            </div>
+          </button>
+        <?php endforeach; ?>
+      </div>
+      <div id="bkEmpty" class="bk-empty" <?= $initial ? 'hidden' : '' ?>>
+        <strong><?= $published ? 'Ничего не нашлось' : 'Книги пока не добавлены' ?></strong>
+      </div>
       <button type="button" id="bkMore" class="bk-more" hidden>Показать ещё</button>
     </section>
   </div>
@@ -105,5 +137,5 @@ include $_SERVER['DOCUMENT_ROOT'] . '/header.php';
   <div class="bk-dialog-foot"><button type="button" id="bkDelete" class="bk-danger">Удалить черновик</button><div class="bk-actions"><button type="button" id="bkDone">Закрыть</button><button type="submit" id="bkPublish" class="bk-primary">Добавить в библиотеку</button></div></div>
 </form></dialog>
 <?php endif; ?>
-<script id="bkData" type="application/json"><?= json_encode(['items' => array_map(fn($b) => books_public($b, $editor), $items), 'editor' => $editor, 'user' => $editor ? (string)$user['id'] : '', 'csrf' => $editor ? csrf_token() : '', 'statuses' => BOOK_STATUSES], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>
+<script id="bkData" type="application/json"><?= json_encode(['items' => $publicItems, 'editor' => $editor, 'user' => $editor ? (string)$user['id'] : '', 'csrf' => $editor ? csrf_token() : '', 'statuses' => BOOK_STATUSES], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>
 <script src="/books/books.js?v=<?= filemtime(__DIR__ . '/books.js') ?>" defer></script>

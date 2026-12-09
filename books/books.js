@@ -60,7 +60,7 @@
     });
   }
   function changedFilters() { filter.limit = 24; urlState(); render(); }
-  function render() {
+  function render(useServerCards = false) {
     const published = items.filter(b => !b.draft);
     $('bkSort').querySelectorAll('[data-sort]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sort === filter.sort)));
     const statusBox = $('bkStatuses'); statusBox.replaceChildren();
@@ -87,8 +87,23 @@
     $('bkReset').hidden = !filter.q && !filter.status && !filter.genres.length && !filter.tags.length;
     const found = sorted(published.filter(b => matches(b)));
     $('bkCount').replaceChildren(node('span', 'Найдено: ' + found.length, 'bk-total'), node('span', 'В библиотеке: ' + published.length, 'bk-total'));
-    const grid = $('bkGrid'); grid.replaceChildren();
-    for (const book of found.slice(0, filter.limit)) {
+    const grid = $('bkGrid');
+    const firstPage = found.slice(0, filter.limit);
+    const serverCards = new Map(useServerCards ? [...grid.children].map(card => [card.dataset.book, card]) : []);
+    const cards = [];
+    for (const book of firstPage) {
+      const serverCard = serverCards.get(book.id);
+      if (serverCard) {
+        serverCard.onclick = () => openView(book.id, true);
+        const img = serverCard.querySelector('.bk-cover img');
+        if (img) {
+          const fallback = () => img.replaceWith(node('div', book.title || 'Книга', 'bk-cover-placeholder'));
+          img.onerror = fallback;
+          if (img.complete && !img.naturalWidth) fallback();
+        }
+        cards.push(serverCard);
+        continue;
+      }
       const card = button('', () => openView(book.id, true), 'bk-card'); card.dataset.book = book.id;
       card.append(cover(book));
       const body = node('div', undefined, 'bk-card-body'); body.append(node('h3', book.title), node('div', book.description, 'bk-author'));
@@ -98,8 +113,9 @@
       body.append(meta);
       if (book.details) body.append(node('p', book.details, 'bk-note'));
       if (book.status === 'read' && book.finished) body.append(node('div', dateText(book.finished), 'bk-card-date'));
-      card.append(body); grid.append(card);
+      card.append(body); cards.push(card);
     }
+    if (grid.children.length !== cards.length || cards.some((card, i) => grid.children[i] !== card)) grid.replaceChildren(...cards);
     $('bkMore').hidden = found.length <= filter.limit;
     $('bkEmpty').hidden = found.length > 0;
     $('bkEmpty').replaceChildren(node('strong', published.length ? 'Ничего не нашлось' : 'Здесь будет твоя библиотека'), node('span', published.length ? 'Попробуй другой запрос или сбрось фильтры.' : config.editor ? 'Добавь первую книгу. Незаконченную запись можно оставить в черновиках.' : 'Книги пока не добавлены.'));
@@ -183,7 +199,7 @@
   }
   function showDrafts() { renderDrafts(); $('bkDraftDialog').showModal(); }
 
-  readFilters(); render();
+  readFilters(); render(true);
   const start = new URLSearchParams(location.search);
   if (start.get('item')) openView(start.get('item'));
   if (!config.editor) return;

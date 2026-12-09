@@ -17,6 +17,54 @@ function books_normalize(array $raw): array {
     return $book;
 }
 
+// URLSearchParams sends repeated genre/tag keys without PHP's [] suffix.
+function books_page_list(array $books, string $query): array {
+    $params = [];
+    foreach (explode('&', $query) as $pair) {
+        [$name, $value] = array_pad(explode('=', $pair, 2), 2, '');
+        $params[urldecode($name)][] = urldecode($value);
+    }
+    $search = coll_lower(trim($params['q'][0] ?? ''));
+    $status = $params['status'][0] ?? '';
+    $sort = $params['sort'][0] ?? 'read';
+    $limit = max(24, min(2400, (int)($params['limit'][0] ?? 24)));
+    $filters = [
+        'genres' => array_map('coll_lower', array_map('trim', $params['genre'] ?? [])),
+        'tags' => array_map('coll_lower', array_map('trim', $params['tag'] ?? [])),
+    ];
+    $books = array_filter($books, function (array $book) use ($search, $status, $filters): bool {
+        if ($search !== '' && !str_contains(coll_lower($book['title'] . ' ' . $book['description']), $search)) return false;
+        if (isset(BOOK_STATUSES[$status]) && $book['status'] !== $status) return false;
+        foreach ($filters as $key => $values) {
+            if ($values && !array_intersect($values, array_map('coll_lower', $book[$key]))) return false;
+        }
+        return true;
+    });
+
+    $ranks = ['read' => 0, 'reading' => 1, 'planned' => 2, 'stopped' => 3];
+    usort($books, function (array $a, array $b) use ($sort, $ranks): int {
+        $title = strnatcmp(coll_lower($a['title']), coll_lower($b['title']));
+        $order = match ($sort) {
+            'title' => $title,
+            'author' => strnatcmp(coll_lower($a['description']), coll_lower($b['description'])) ?: $title,
+            'added' => 0,
+            default => ($ranks[$a['status']] <=> $ranks[$b['status']])
+                ?: ($a['status'] === 'read' ? strcmp($b['finished'], $a['finished']) : 0),
+        };
+        return $order ?: strcmp($b['created'], $a['created']) ?: strcmp($a['id'], $b['id']);
+    });
+    return array_slice($books, 0, $limit);
+}
+
+function books_finished_text(string $value): string {
+    if (!books_valid_finished($value) || $value === '') return '';
+    [$year, $month, $day] = array_map('intval', explode('-', $value));
+    $months = explode(' ', $day
+        ? 'января февраля марта апреля мая июня июля августа сентября октября ноября декабря'
+        : 'январь февраль март апрель май июнь июль август сентябрь октябрь ноябрь декабрь');
+    return implode(' ', array_filter([$day, $months[$month - 1] ?? '', $year]));
+}
+
 function books_load(): array {
     $path = coll_file('books');
     if (!is_file($path)) return [];
