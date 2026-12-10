@@ -3,21 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#151518">
-  <meta name="description" content="pochitay — бесплатная читалка для Android. Автопоиск книг, настройка текста и фона, закладки и управление через S Pen.">
-  <title>pochitay — читалка для Android</title>
+  <meta name="theme-color" content="#121316">
+  <meta name="description" content="Почитай — бесплатная читалка для Android. Автопоиск книг, настройка текста и фона, закладки и управление через S Pen.">
+  <title>Почитай — читалка для Android</title>
   <link rel="canonical" href="https://pochitay.xelopat.ru/">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231e1e25'/%3E%3Cpath d='M16 10c-3-3-6-3-10-3v16c4 0 7 0 10 3 3-3 6-3 10-3V7c-4 0-7 0-10 3Zm0 0v16' fill='none' stroke='%23f9c940' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
   <style>
     :root {
       color-scheme: dark;
-      --bg: #151518;
-      --panel: #1e1e25;
-      --text: #efeff1;
-      --muted: #a5a7ba;
-      --line: #333340;
-      --accent: #f9c940;
-      --radius: 6px;
+      --bg: #121316;
+      --panel: #1b1d22;
+      --text: #f5f5f6;
+      --muted: #d7d8db;
+      --line: #626368;
+      --accent: #ffd15a;
+      --gutter: clamp(20px, 5vw, 72px);
+      --section-space: clamp(32px, 5.5vw, 80px);
+      --radius: 12px;
       --mono: "Space Mono", ui-monospace, Consolas, monospace;
     }
     *, *::before, *::after { box-sizing: border-box; }
@@ -25,25 +27,27 @@
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      font: 16px/1.55 Inter, system-ui, sans-serif;
+      font: 17px/1.48 Inter, system-ui, sans-serif;
     }
     a { color: inherit; }
     a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-    header { border-bottom: 1px solid var(--line); }
-    .header-inner {
-      width: min(1280px, calc(100% - 32px));
-      min-height: 60px;
+    .header-inner, .product {
+      width: min(1296px, calc(100% - 2 * var(--gutter)));
       margin-inline: auto;
+    }
+    .header-inner {
+      min-height: clamp(64px, 7vw, 102px);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
+      border-bottom: 1px solid var(--line);
     }
     .brand {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      font: 14px var(--mono);
+      gap: 13px;
+      font: clamp(16px, 2vw, 24px) var(--mono);
       text-decoration: none;
     }
     .mark {
@@ -52,54 +56,62 @@
       display: grid;
       place-items: center;
       background: var(--panel);
-      border: 1px solid var(--line);
+      border: 1px solid #383a40;
       border-radius: 4px;
       color: var(--accent);
     }
-    .projects { color: var(--muted); font-size: 14px; text-underline-offset: 4px; }
+    .projects { color: var(--muted); font-size: clamp(15px, 1.6vw, 21px); text-underline-offset: 4px; }
     .projects:hover { color: var(--text); }
-    main { padding: clamp(32px, 8vh, 85px) 16px 40px; }
-    .product {
-      width: min(100%, 1060px);
-      margin-inline: auto;
-      padding: clamp(23px, 5vw, 42px);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: var(--panel);
-      box-shadow: 0 18px 40px rgb(0 0 0 / 24%);
-    }
-    h1 { margin: 0; font-size: clamp(36px, 8vw, 56px); line-height: 1.08; letter-spacing: -.045em; }
-    .product p { margin: 16px 0 0; color: var(--muted); }
-    .product .intro { margin-top: 16px; color: var(--text); font-size: 17px; }
-    .product h2 { margin: 0; font-size: clamp(22px, 5vw, 26px); line-height: 1.25; letter-spacing: -.025em; }
-    .product-content {
+    .feature {
       display: grid;
-      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-      grid-template-areas: "intro screens" "customization screens";
-      column-gap: clamp(22px, 4vw, 44px);
-      row-gap: 24px;
+      align-items: center;
+      gap: clamp(28px, 5vw, 74px);
+      padding-block: var(--section-space);
+      border-bottom: 1px solid var(--line);
     }
-    .opening { grid-area: intro; }
-    .customization { grid-area: customization; padding-top: 22px; border-top: 1px solid var(--line); }
-    .screens {
-      grid-area: screens;
-      align-self: start;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: clamp(9px, 2vw, 16px);
+    .hero {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      grid-template-areas: "copy image";
     }
-    .screens figure { margin: 0; }
-    .screens a { display: block; border-radius: 12px; }
-    .screens img {
+    .customization {
+      grid-template-columns: minmax(0, .9fr) minmax(0, 1.25fr);
+      grid-template-areas: "image copy";
+    }
+    .feature-copy { grid-area: copy; }
+    .hero .feature-copy { align-self: start; padding-top: min(5.5vw, 78px); }
+    .product h1, .product h2 { margin: 0; line-height: 1.02; letter-spacing: -.045em; }
+    .product h1 { font-size: clamp(49px, 9vw, 126px); }
+    .product h2 { font-size: clamp(34px, 4.85vw, 65px); }
+    .feature-copy p {
+      max-width: 55ch;
+      margin: clamp(18px, 2.4vw, 32px) 0 0;
+      color: var(--muted);
+      font-size: clamp(17px, 1.85vw, 26px);
+    }
+    .feature-copy .intro {
+      max-width: 34ch;
+      color: var(--text);
+      font-size: clamp(23px, 2.65vw, 39px);
+      line-height: 1.18;
+      letter-spacing: -.022em;
+    }
+    .feature-copy .formats-copy { font-size: clamp(16px, 1.52vw, 21px); }
+    .product-shot { grid-area: image; width: min(100%, 464px); margin: 0; }
+    .hero .product-shot { justify-self: end; }
+    .product-shot a { display: block; border-radius: var(--radius); }
+    .product-shot img {
       display: block;
       width: 100%;
       height: auto;
-      border: 1px solid var(--line);
-      border-radius: 12px;
+      border: 1px solid #3d424a;
+      border-radius: var(--radius);
       background: var(--bg);
     }
-    .screens a:hover img { border-color: var(--accent); }
-    .screens figcaption { margin-top: 8px; color: var(--muted); font-size: 13px; }
+    .product-shot a:hover img { border-color: var(--accent); }
+    .customization .feature-copy { align-self: start; padding-top: min(1.25vw, 18px); }
+    .customization .product-shot { align-self: start; }
+    .customization .product-shot a { aspect-ratio: 2 / 3; overflow: hidden; }
+    .customization .product-shot img { height: 100%; object-fit: cover; object-position: top; }
     .format-trigger {
       padding: 0;
       border: 0;
@@ -140,34 +152,37 @@
       cursor: pointer;
     }
     .close-dialog:hover { border-color: var(--accent); }
-    .formats-dialog ul { margin: 16px 0 0; padding-left: 20px; color: var(--muted); }
-    .formats-dialog li + li { margin-top: 8px; }
-    .formats-dialog li strong { color: var(--text); }
-    .get-app { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); }
-    .product .get-app p:first-child { margin-top: 0; }
+    .formats-dialog dl { margin: 16px 0 0; }
+    .formats-dialog dt { margin-top: 14px; font-weight: 700; }
+    .formats-dialog dd { margin: 2px 0 0; color: var(--muted); }
+    .get-app { padding: clamp(34px, 5.5vw, 74px) 0 clamp(44px, 7vw, 94px); }
+    .download-intro { margin: 0 0 16px; color: var(--muted); }
     .download {
       width: fit-content;
-      min-height: 46px;
+      min-width: min(100%, 32vw);
+      min-height: clamp(56px, 6.4vw, 88px);
       display: inline-flex;
       align-items: center;
-      gap: 10px;
-      margin-top: 16px;
-      padding: 9px 16px;
+      justify-content: center;
+      padding: 12px clamp(20px, 3.2vw, 42px);
       background: var(--accent);
       color: var(--bg);
       border-radius: var(--radius);
+      font-size: clamp(18px, 2.4vw, 34px);
       font-weight: 750;
       text-decoration: none;
     }
-    .download:hover { background: #ffd65c; }
-    .product .meta { margin-top: 10px; font: 12px/1.6 var(--mono); }
-    @media (max-width: 760px) {
-      .product { max-width: 660px; }
-      .product-content {
+    .download:hover { background: #ffe083; }
+    .meta { margin: 10px 0 0; color: var(--muted); font-size: 15px; }
+    @media (max-width: 820px) {
+      .hero, .customization {
         grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "intro" "screens" "customization";
+        grid-template-areas: "copy" "image";
       }
-      .screens { width: min(100%, 410px); margin-inline: auto; }
+      .product-shot, .hero .product-shot { width: min(100%, 335px); justify-self: center; }
+      .hero .feature-copy, .customization .feature-copy { padding-top: 0; }
+      .feature-copy .intro { max-width: 39ch; }
+      .product h2 { overflow-wrap: anywhere; }
     }
     @media (max-width: 500px) {
       .download { width: 100%; justify-content: center; }
@@ -188,42 +203,37 @@
   </header>
   <main>
     <article class="product">
-      <div class="product-content">
-        <div class="opening">
-          <h1>Почитаем?</h1>
+      <section class="feature hero" aria-labelledby="page-heading">
+        <div class="feature-copy">
+          <h1 id="page-heading">Почитаем?</h1>
           <p class="intro"><strong>Сделал бесплатную читалка для всех и каждого. Так сказать, читателем для читателей</strong></p>
           <p>Можно открыть отдельный файл или разрешить приложению искать книги на всём устройстве, что немаловажно - все современные ридеры прогнулись под стандарт play market. Серии лежат вместе, книги можно собрать в свои группы, а недавно открытые легко найти снова.</p>
-          <p>Читалка открывает EPUB, FB2, PDF, MOBI, DjVu, TXT, CBZ и <button id="formats-trigger" class="format-trigger" type="button" aria-haspopup="dialog" aria-controls="formats">другие форматы</button></p>
+          <p class="formats-copy">Читалка открывает EPUB, FB2, PDF, MOBI, DjVu, TXT, CBZ и <button id="formats-trigger" class="format-trigger" type="button" aria-haspopup="dialog" aria-controls="formats">другие форматы</button></p>
         </div>
-        <div class="screens" role="group" aria-label="Скриншоты pochitay">
-          <figure>
-            <a href="./reading.png" target="_blank" rel="noopener" aria-label="Открыть скриншот чтения в полном размере">
-              <img src="./reading.png" width="720" height="1600" alt="Демонстрационная книга «Окно на север» в pochitay">
-            </a>
-            <figcaption>Чтение</figcaption>
-          </figure>
-          <figure>
-            <a href="./reading-settings.png" target="_blank" rel="noopener" aria-label="Открыть скриншот настроек в полном размере">
-              <img src="./reading-settings.png" width="720" height="1600" alt="Настройки оформления текста и фона в pochitay">
-            </a>
-            <figcaption>Настройки чтения</figcaption>
-          </figure>
-        </div>
-        <section class="customization" aria-labelledby="customization-heading">
+        <figure class="product-shot">
+          <a href="./reading.png" target="_blank" rel="noopener" aria-label="Открыть скриншот чтения в полном размере">
+            <img src="./reading.png" width="720" height="1600" alt="Демонстрационная книга «Окно на север» в приложении «Почитай»">
+          </a>
+        </figure>
+      </section>
+      <section class="feature customization" aria-labelledby="customization-heading">
+        <div class="feature-copy">
           <h2 id="customization-heading">Максимальная кастомизация</h2>
           <p>Подбери шрифт, размер текста, поля, фон и дизайн. Можно выбрать бумажную текстуру для чтения днём и тёмную тему для вечера, а можно вообще поставить кастомное изображение. Листать можно как касанием по краю экрана, таки плавно прокручивать текст (мне очень нравится - как в браузере)</p>
           <p>Ещё прикольная фича - назначить перелистывание на кнопки громкости. А на совместимых Samsung книгой можно управлять и с помощью S Pen. (У меня s24u, более поздние модели стилус не поддерживают)</p>
           <p>Хочется сохранить удачную фразу? Выдели её, добавь в закладки и оставь заметку. А если ушёл в другую главу или далеко прокрутил книгу, кнопка возврата поможет вернуться к прежнему месту, теперь случайное пролистывание не собьёт с изначальной точки</p>
-        </section>
-      </div>
-      <div class="get-app">
-        <p>Скачай pochitay и открой книгу, которую давно хотел почитать.</p>
-        <a class="download" href="./pochitay-0.18.34.apk" download>
-          <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
-          Скачать для Android
-        </a>
-        <p class="meta">APK · версия 0.18.34 · 2,56 МБ · Android 8.0 и новее</p>
-      </div>
+        </div>
+        <figure class="product-shot">
+          <a href="./reading-settings.png" target="_blank" rel="noopener" aria-label="Открыть скриншот настроек в полном размере">
+            <img src="./reading-settings.png" width="720" height="1600" loading="lazy" alt="Настройки оформления текста и фона в приложении «Почитай»">
+          </a>
+        </figure>
+      </section>
+      <footer class="get-app">
+        <p class="download-intro">Скачай «Почитай» и открой книгу, которую давно хотел почитать.</p>
+        <a class="download" href="./pochitay-0.18.34.apk" download>Скачать для Android</a>
+        <p class="meta">APK для Android 8.0 и новее</p>
+      </footer>
     </article>
   </main>
   <dialog id="formats" class="formats-dialog" aria-labelledby="formats-heading">
@@ -235,12 +245,16 @@
         </button>
       </form>
     </div>
-    <ul>
-      <li><strong>Электронные книги</strong> — EPUB, FB2, FB2.ZIP, FBZ, FB3, MOBI, PRC, AZW, AZW3.</li>
-      <li><strong>Документы и комиксы</strong> — PDF, DjVu (DJVU, DJV), CBZ, CBR (RAR4).</li>
-      <li><strong>Текст и офисные документы</strong> — TXT, MD, HTML, HTM, XHTML, RTF, DOC, DOCX, ODT, CHM.</li>
-      <li><strong>Архивы с книгами</strong> — ZIP и RAR4.</li>
-    </ul>
+    <dl>
+      <dt>Электронные книги</dt>
+      <dd>EPUB, FB2, FB2.ZIP, FBZ, FB3, MOBI, PRC, AZW, AZW3.</dd>
+      <dt>Документы и комиксы</dt>
+      <dd>PDF, DjVu (DJVU, DJV), CBZ, CBR (RAR4).</dd>
+      <dt>Текст и офисные документы</dt>
+      <dd>TXT, MD, HTML, HTM, XHTML, RTF, DOC, DOCX, ODT, CHM.</dd>
+      <dt>Архивы с книгами</dt>
+      <dd>ZIP и RAR4.</dd>
+    </dl>
   </dialog>
   <script>
     const formats = document.getElementById('formats');
