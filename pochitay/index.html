@@ -21,7 +21,6 @@
       --section-space: clamp(26px, 4.7vw, 64px);
       --radius: 12px;
       --mono: "Space Mono", ui-monospace, Consolas, monospace;
-      scroll-padding-bottom: calc(82px + env(safe-area-inset-bottom));
     }
     *, *::before, *::after { box-sizing: border-box; }
     body {
@@ -37,7 +36,7 @@
       width: min(1200px, calc(100% - 2 * max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right))));
       margin-inline: auto;
     }
-    .product { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+    .product { padding-bottom: max(var(--section-space), env(safe-area-inset-bottom)); }
     .header-inner {
       min-height: clamp(54px, 5.8vw, 78px);
       display: flex;
@@ -159,7 +158,6 @@
     .formats-dialog dt { margin-top: 14px; font-weight: 700; }
     .formats-dialog dd { margin: 2px 0 0; color: var(--muted); }
     .get-app { margin-top: clamp(18px, 2.2vw, 28px); }
-    .download-slot { min-height: 52px; }
     .download {
       width: fit-content;
       min-height: 52px;
@@ -179,42 +177,20 @@
     }
     .download:hover { background: #ffe083; }
     .download:focus-visible { outline-offset: 2px; }
-    .download[inert] { visibility: hidden; pointer-events: none; }
-    .download-dock {
-      position: fixed;
-      z-index: 2;
-      inset-inline-end: max(20px, env(safe-area-inset-right));
-      bottom: calc(14px + env(safe-area-inset-bottom));
-      margin: 0;
-      min-height: 48px;
-      padding-inline: 24px;
+    .download-end {
+      display: flex;
+      justify-content: center;
+      padding-top: var(--section-space);
+    }
+    .download-secondary {
+      gap: 10px;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--accent);
       font-size: 16px;
-      border-radius: 999px;
-      box-shadow: 0 6px 24px #0008, inset 0 1px #fff6;
     }
-    .download-stream {
-      position: fixed;
-      z-index: 3;
-      inset: 0 auto auto 0;
-      min-height: 0;
-      padding: 0;
-      isolation: isolate;
-      white-space: nowrap;
-    }
-    .download-stream, .download-stream:hover { background: transparent; }
-    .download-stream:focus-visible { outline: none; }
-    .download-stream[hidden] { display: none; }
-    .download-stream::before {
-      content: '';
-      position: absolute;
-      z-index: -1;
-      inset: 0;
-      background: var(--accent);
-      box-shadow: inset 0 1px #fff6;
-      border-radius: var(--stream-radius, 16px);
-      transform: rotate(var(--stream-angle, 0deg));
-    }
-    .download-stream:focus-visible::before { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .download-secondary:hover { background: var(--panel); }
     .get-app .meta { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
     @media (max-width: 820px) {
       .hero, .customization {
@@ -227,16 +203,9 @@
       .hero .feature-copy, .customization .feature-copy { padding-top: 0; }
       .feature-copy .intro { max-width: 39ch; }
       .product h2 { overflow-wrap: anywhere; }
-      .download-dock {
-        --dock-start: max(16px, env(safe-area-inset-left));
-        --dock-end: max(16px, env(safe-area-inset-right));
-        inset-inline: var(--dock-start) var(--dock-end);
-        width: min(calc(100% - var(--dock-start) - var(--dock-end)), 284px);
-        margin-inline: auto;
-      }
     }
     @media (max-width: 500px) {
-      .download-slot .download { width: 100%; }
+      .download { width: 100%; }
     }
   </style>
 </head>
@@ -259,9 +228,7 @@
           <h1 id="page-heading">Почитай</h1>
           <p class="intro"><strong>Сделал бесплатную читалка для всех и каждого. Так сказать, читателем для читателей</strong></p>
           <div class="get-app">
-            <div class="download-slot" id="download-slot">
-              <a class="download" id="download" href="./pochitay-0.18.34.apk" download>Скачать для Android</a>
-            </div>
+            <a class="download" href="./pochitay-0.18.54.apk" download>Скачать для Android</a>
             <p class="meta">APK для Android 8.0 и новее</p>
           </div>
           <p>Можно открыть отдельный файл или разрешить приложению искать книги на всём устройстве, что немаловажно - все современные ридеры прогнулись под стандарт play market. Серии лежат вместе, книги можно собрать в свои группы, а недавно открытые легко найти снова.</p>
@@ -286,6 +253,12 @@
           </a>
         </figure>
       </section>
+      <div class="download-end">
+        <a class="download download-secondary" href="./pochitay-0.18.54.apk" download>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+          Скачать APK
+        </a>
+      </div>
     </article>
   </main>
   <dialog id="formats" class="formats-dialog" aria-labelledby="formats-heading">
@@ -311,195 +284,6 @@
   <script>
     const formats = document.getElementById('formats');
     const trigger = document.getElementById('formats-trigger');
-    const download = document.getElementById('download');
-    const downloadSlot = document.getElementById('download-slot');
-    const product = document.querySelector('.product');
-    const dock = download.cloneNode(true);
-    dock.id = 'download-dock';
-    dock.classList.add('download-dock');
-    const stream = download.cloneNode(false);
-    stream.id = 'download-stream';
-    stream.classList.add('download-stream');
-    stream.hidden = true;
-    stream.setAttribute('aria-label', download.textContent);
-    const streamLabel = document.createElement('span');
-    streamLabel.textContent = download.textContent;
-    stream.append(streamLabel);
-    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-    const edgeMotion = matchMedia('(max-width: 820px), (pointer: coarse)');
-    const duration = 760;
-    let downloadFrame = 0;
-    let downloadDocked = false;
-    let activeDownload = download;
-    let streamFrame = 0;
-    let streamShape = null;
-
-    function setDownloadAccess(link, active) {
-      link.toggleAttribute('inert', !active);
-      if (active) {
-        link.removeAttribute('tabindex');
-        link.removeAttribute('aria-hidden');
-      } else {
-        link.tabIndex = -1;
-        link.setAttribute('aria-hidden', 'true');
-      }
-    }
-
-    function activateDownload(link) {
-      if (activeDownload === link) return;
-      setDownloadAccess(link, true);
-      if (document.activeElement === activeDownload) link.focus({ preventScroll: true });
-      setDownloadAccess(activeDownload, false);
-      activeDownload = link;
-    }
-
-    const clampUnit = value => Math.max(0, Math.min(1, value));
-    const mix = (start, end, amount) => start + (end - start) * amount;
-    const smooth = value => value * value * (3 - 2 * value);
-
-    function downloadBox(link) {
-      const { left, top, width, height } = link.getBoundingClientRect();
-      return { x: left + width / 2, y: top + height / 2, width, height };
-    }
-
-    function paintStream(shape) {
-      const { x, y, width, height, liquid, angle, corner, font, direction = 1 } = shape;
-      stream.style.width = width + 'px';
-      stream.style.height = height + 'px';
-      stream.style.fontSize = font + 'px';
-      stream.style.transform = `translate3d(${x - width / 2}px, ${y - height / 2}px, 0)`;
-      const radius = mix(corner, width * .49, liquid);
-      const top = mix(corner, height * (.5 + .2 * direction), liquid);
-      const bottom = mix(corner, height * (.5 - .2 * direction), liquid);
-      stream.style.setProperty('--stream-radius', `${radius}px / ${top}px ${top}px ${bottom}px ${bottom}px`);
-      stream.style.setProperty('--stream-angle', angle + 'deg');
-      streamLabel.style.opacity = 1 - clampUnit(liquid * 3);
-    }
-
-    function finishDownload(target) {
-      cancelAnimationFrame(streamFrame);
-      streamShape = null;
-      activateDownload(target);
-      stream.hidden = true;
-    }
-
-    function downloadEdge() {
-      const viewportRight = document.documentElement.clientWidth;
-      const contentRight = product.getBoundingClientRect().right;
-      const gutter = viewportRight - contentRight;
-      return { x: contentRight + gutter / 2, width: Math.min(18, gutter - 4) };
-    }
-
-    function flowAlongEdge(start, end, edge, time, direction) {
-      // Narrow into the gutter before moving vertically, then widen at the destination.
-      const reach = smooth(clampUnit(time / .24));
-      const slide = smooth(clampUnit((time - .24) / .48));
-      const spread = smooth(clampUnit((time - .72) / .28));
-      return {
-        x: mix(mix(start.x, edge.x, reach), end.x, spread),
-        y: mix(start.y, end.y, slide),
-        width: mix(mix(start.width, edge.width, reach), end.width, spread),
-        height: mix(mix(start.height, 70, reach), end.height, spread),
-        liquid: mix(start.liquid, 1, reach) * (1 - spread),
-        angle: mix(start.angle, 0, reach),
-        direction: mix(start.direction ?? direction, direction, reach),
-      };
-    }
-
-    function flowAcrossScreen(start, end, time, travel) {
-      const swell = smooth(clampUnit(time / .34));
-      const settle = 1 - smooth(clampUnit((time - .65) / .35));
-      const liquid = mix(start.liquid, 1, swell) * settle;
-      const tilt = Math.atan2(start.x - end.x, end.y - start.y) * 180 / Math.PI;
-      return {
-        x: mix(start.x, end.x, travel) + Math.sin(Math.PI * travel) * 15,
-        y: mix(start.y, end.y, travel),
-        width: mix(mix(start.width, end.width, travel), 63, swell * settle),
-        height: mix(mix(start.height, end.height, travel), 106, swell * settle),
-        liquid,
-        angle: mix(start.angle, tilt * liquid, swell),
-      };
-    }
-
-    function flowDownload(target) {
-      cancelAnimationFrame(streamFrame);
-      const from = downloadBox(activeDownload);
-      const to = downloadBox(target);
-      if (reducedMotion.matches || document.hidden || !from.height || !to.height) {
-        finishDownload(target);
-        return;
-      }
-
-      const initialCorner = activeDownload === dock ? from.height / 2 : 16;
-      const finalCorner = target === dock ? to.height / 2 : 16;
-      const initialFont = parseFloat(getComputedStyle(activeDownload).fontSize);
-      const finalFont = parseFloat(getComputedStyle(target).fontSize);
-      const visible = from.y + from.height / 2 > 6 && from.y - from.height / 2 < innerHeight - 6;
-      const edge = edgeMotion.matches ? downloadEdge() : null;
-      const direction = target === dock ? 1 : -1;
-      // On a very fast scroll the original button can already be outside the viewport.
-      const start = streamShape ?? (visible ? { ...from, liquid: 0, angle: 0, corner: initialCorner, font: initialFont } : {
-        ...to, x: edge?.x ?? to.x, y: to.y + 20, width: edge?.width ?? 76, height: 72,
-        liquid: .85, angle: 0, direction, corner: finalCorner, font: finalFont,
-      });
-      const travelTime = visible ? duration : 470;
-      const startTime = performance.now();
-      stream.hidden = false;
-      activateDownload(stream);
-      streamShape = start;
-      paintStream(start);
-
-      function frame(now) {
-        const time = clampUnit((now - startTime) / travelTime);
-        if (time === 1) {
-          finishDownload(target);
-          return;
-        }
-        const end = downloadBox(target);
-        const travel = smooth(time);
-        const path = edge
-          ? flowAlongEdge(start, end, downloadEdge(), time, direction)
-          : flowAcrossScreen(start, end, time, travel);
-        streamShape = {
-          ...path,
-          corner: mix(start.corner, finalCorner, travel),
-          font: mix(start.font, finalFont, travel),
-        };
-        paintStream(streamShape);
-        streamFrame = requestAnimationFrame(frame);
-      }
-      streamFrame = requestAnimationFrame(frame);
-    }
-
-    setDownloadAccess(dock, false);
-    setDownloadAccess(stream, false);
-    document.body.append(dock, stream);
-
-    function placeDownload() {
-      const bottom = downloadSlot.getBoundingClientRect().bottom;
-      const docked = bottom <= (downloadDocked ? 110 : 66);
-      if (docked === downloadDocked) return;
-      downloadDocked = docked;
-      flowDownload(docked ? dock : download);
-    }
-
-    addEventListener('scroll', () => {
-      if (downloadFrame) return;
-      downloadFrame = requestAnimationFrame(() => {
-        downloadFrame = 0;
-        placeDownload();
-      });
-    }, { passive: true });
-    addEventListener('resize', placeDownload);
-    addEventListener('pageshow', () => {
-      downloadDocked = downloadSlot.getBoundingClientRect().bottom <= 66;
-      finishDownload(downloadDocked ? dock : download);
-    });
-    reducedMotion.addEventListener?.('change', () => {
-      if (reducedMotion.matches) finishDownload(downloadDocked ? dock : download);
-    });
-    placeDownload();
-
     trigger.addEventListener('click', () => formats.showModal());
     formats.addEventListener('close', () => trigger.focus({ preventScroll: true }));
     formats.addEventListener('click', event => {
