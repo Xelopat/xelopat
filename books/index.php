@@ -70,7 +70,7 @@ include $_SERVER['DOCUMENT_ROOT'] . '/header.php';
 <main class="page books"><div class="page-wrap">
   <div class="bk-heading"><h1 class="page-title" data-type="off">Книги</h1>
     <div class="bk-actions">
-      <a class="bk-reader-link" href="https://pochitay.xelopat.ru/">pochitay · читалка для Android</a>
+      <a class="bk-reader-link" href="https://pochitay.xelopat.ru/">Моя читалка</a>
       <?php if ($editor): ?><button type="button" id="bkDrafts">Черновики <span id="bkDraftCount">0</span></button><button type="button" id="bkAdd" class="bk-primary">+ Добавить книгу</button><?php endif; ?>
     </div>
   </div>
