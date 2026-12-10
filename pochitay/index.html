@@ -20,6 +20,7 @@
       --gutter: clamp(20px, 5vw, 72px);
       --section-space: clamp(26px, 4.7vw, 64px);
       --radius: 12px;
+      --download-progress: 0;
       --mono: "Space Mono", ui-monospace, Consolas, monospace;
       scroll-padding-bottom: calc(82px + env(safe-area-inset-bottom));
     }
@@ -179,14 +180,28 @@
     }
     .download:hover { background: #ffe083; }
     .download:focus-visible { outline-offset: 2px; }
-    .download.is-docked {
+    .download[inert] { pointer-events: none; }
+    .download-slot .download {
+      opacity: calc(1 - var(--download-progress));
+      transition: opacity 180ms ease-out;
+    }
+    .download-dock {
       position: fixed;
       z-index: 2;
       inset-inline-end: max(20px, env(safe-area-inset-right));
       bottom: calc(14px + env(safe-area-inset-bottom));
       margin: 0;
-      border-radius: 999px;
-      box-shadow: 0 4px 24px #0009;
+      min-height: 48px;
+      padding-inline: 24px;
+      font-size: 16px;
+      border-radius: calc(16px + 24px * var(--download-progress));
+      box-shadow: 0 6px 24px #0008, inset 0 1px #fff6;
+      opacity: var(--download-progress);
+      transform-origin: 50% 100%;
+      transform: translateY(calc(14px * (1 - var(--download-progress))))
+        scale(calc(.9 + .1 * var(--download-progress)), calc(.82 + .18 * var(--download-progress)));
+      transition: opacity 200ms ease-out, border-radius 320ms ease-out,
+        transform 440ms cubic-bezier(.2,.78,.28,1.16);
     }
     .get-app .meta { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
     .download-intro { margin: 0; padding-block: 24px 2px; color: var(--muted); }
@@ -201,16 +216,20 @@
       .hero .feature-copy, .customization .feature-copy { padding-top: 0; }
       .feature-copy .intro { max-width: 39ch; }
       .product h2 { overflow-wrap: anywhere; }
-      .download.is-docked {
+      .download-dock {
         --dock-start: max(16px, env(safe-area-inset-left));
         --dock-end: max(16px, env(safe-area-inset-right));
         inset-inline: var(--dock-start) var(--dock-end);
-        width: min(calc(100% - var(--dock-start) - var(--dock-end)), 320px);
+        width: min(calc(100% - var(--dock-start) - var(--dock-end)), 284px);
         margin-inline: auto;
       }
     }
     @media (max-width: 500px) {
-      .download { width: 100%; }
+      .download-slot .download { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .download-slot .download, .download-dock { transition: none; }
+      .download-dock { transform: none; }
     }
   </style>
 </head>
@@ -290,29 +309,38 @@
     const trigger = document.getElementById('formats-trigger');
     const download = document.getElementById('download');
     const downloadSlot = document.getElementById('download-slot');
-    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const dock = download.cloneNode(true);
+    dock.id = 'download-dock';
+    dock.classList.add('download-dock');
     let downloadFrame = 0;
-    let downloadMotion;
+    let downloadDocked = false;
 
-    function placeDownload(animate = true) {
-      const docked = downloadSlot.getBoundingClientRect().top <= 14;
-      if (download.classList.contains('is-docked') === docked) return;
+    function setDownloadAccess(link, active) {
+      link.toggleAttribute('inert', !active);
+      if (active) {
+        link.removeAttribute('tabindex');
+        link.removeAttribute('aria-hidden');
+      } else {
+        link.tabIndex = -1;
+        link.setAttribute('aria-hidden', 'true');
+      }
+    }
 
-      const from = download.getBoundingClientRect();
-      downloadMotion?.cancel();
-      download.classList.toggle('is-docked', docked);
-      if (!animate || reducedMotion.matches || typeof download.animate !== 'function') return;
+    setDownloadAccess(dock, false);
+    document.body.append(dock);
 
-      const to = download.getBoundingClientRect();
-      const x = from.left + (from.width - to.width) / 2 - to.left;
-      const startY = Math.max(12, Math.min(innerHeight - from.height - 12, from.top));
-      const y = startY + (from.height - to.height) / 2 - to.top;
-      const width = Math.min(1.35, Math.max(.74, from.width / to.width));
-      downloadMotion = download.animate([
-        { transform: `translate(${x}px, ${y}px) scaleX(${width})`, borderRadius: docked ? '16px' : '999px' },
-        { transform: `translate(${x * .08}px, ${y * .08}px) scale(.93, 1.08)`, borderRadius: '40px', offset: .7 },
-        { transform: 'none', borderRadius: docked ? '999px' : '16px' },
-      ], { duration: 400, easing: 'cubic-bezier(.22,.7,.25,1)' });
+    function placeDownload() {
+      const bottom = downloadSlot.getBoundingClientRect().bottom;
+      const docked = bottom <= (downloadDocked ? 92 : 34);
+      if (docked === downloadDocked) return;
+      downloadDocked = docked;
+      document.body.style.setProperty('--download-progress', Number(docked));
+
+      const active = docked ? dock : download;
+      const inactive = docked ? download : dock;
+      setDownloadAccess(active, true);
+      if (document.activeElement === inactive) active.focus({ preventScroll: true });
+      setDownloadAccess(inactive, false);
     }
 
     addEventListener('scroll', () => {
@@ -322,9 +350,9 @@
         placeDownload();
       });
     }, { passive: true });
-    addEventListener('resize', () => placeDownload(false));
-    addEventListener('pageshow', () => placeDownload(false));
-    placeDownload(false);
+    addEventListener('resize', placeDownload);
+    addEventListener('pageshow', placeDownload);
+    placeDownload();
 
     trigger.addEventListener('click', () => formats.showModal());
     formats.addEventListener('close', () => trigger.focus({ preventScroll: true }));
