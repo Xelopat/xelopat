@@ -216,7 +216,6 @@
     }
     .download-stream:focus-visible::before { outline: 2px solid var(--accent); outline-offset: 3px; }
     .get-app .meta { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
-    .download-intro { margin: 0; padding-block: 24px 2px; color: var(--muted); }
     @media (max-width: 820px) {
       .hero, .customization {
         grid-template-columns: minmax(0, 1fr);
@@ -257,7 +256,7 @@
     <article class="product">
       <section class="feature hero" aria-labelledby="page-heading">
         <div class="feature-copy">
-          <h1 id="page-heading">Почитаем?</h1>
+          <h1 id="page-heading">Почитай</h1>
           <p class="intro"><strong>Сделал бесплатную читалка для всех и каждого. Так сказать, читателем для читателей</strong></p>
           <div class="get-app">
             <div class="download-slot" id="download-slot">
@@ -287,9 +286,6 @@
           </a>
         </figure>
       </section>
-      <footer>
-        <p class="download-intro">Скачай «Почитай» и открой книгу, которую давно хотел почитать.</p>
-      </footer>
     </article>
   </main>
   <dialog id="formats" class="formats-dialog" aria-labelledby="formats-heading">
@@ -317,6 +313,7 @@
     const trigger = document.getElementById('formats-trigger');
     const download = document.getElementById('download');
     const downloadSlot = document.getElementById('download-slot');
+    const product = document.querySelector('.product');
     const dock = download.cloneNode(true);
     dock.id = 'download-dock';
     dock.classList.add('download-dock');
@@ -329,7 +326,8 @@
     streamLabel.textContent = download.textContent;
     stream.append(streamLabel);
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-    const duration = 1080;
+    const edgeMotion = matchMedia('(max-width: 820px), (pointer: coarse)');
+    const duration = 760;
     let downloadFrame = 0;
     let downloadDocked = false;
     let activeDownload = download;
@@ -365,15 +363,15 @@
     }
 
     function paintStream(shape) {
-      const { x, y, width, height, liquid, angle, corner, font } = shape;
+      const { x, y, width, height, liquid, angle, corner, font, direction = 1 } = shape;
       stream.style.width = width + 'px';
       stream.style.height = height + 'px';
       stream.style.fontSize = font + 'px';
       stream.style.transform = `translate3d(${x - width / 2}px, ${y - height / 2}px, 0)`;
       const radius = mix(corner, width * .49, liquid);
-      const tail = mix(corner, height * .7, liquid);
-      const front = mix(corner, height * .3, liquid);
-      stream.style.setProperty('--stream-radius', `${radius}px / ${tail}px ${tail}px ${front}px ${front}px`);
+      const top = mix(corner, height * (.5 + .2 * direction), liquid);
+      const bottom = mix(corner, height * (.5 - .2 * direction), liquid);
+      stream.style.setProperty('--stream-radius', `${radius}px / ${top}px ${top}px ${bottom}px ${bottom}px`);
       stream.style.setProperty('--stream-angle', angle + 'deg');
       streamLabel.style.opacity = 1 - clampUnit(liquid * 3);
     }
@@ -383,6 +381,44 @@
       streamShape = null;
       activateDownload(target);
       stream.hidden = true;
+    }
+
+    function downloadEdge() {
+      const viewportRight = document.documentElement.clientWidth;
+      const contentRight = product.getBoundingClientRect().right;
+      const gutter = viewportRight - contentRight;
+      return { x: contentRight + gutter / 2, width: Math.min(18, gutter - 4) };
+    }
+
+    function flowAlongEdge(start, end, edge, time, direction) {
+      // Narrow into the gutter before moving vertically, then widen at the destination.
+      const reach = smooth(clampUnit(time / .24));
+      const slide = smooth(clampUnit((time - .24) / .48));
+      const spread = smooth(clampUnit((time - .72) / .28));
+      return {
+        x: mix(mix(start.x, edge.x, reach), end.x, spread),
+        y: mix(start.y, end.y, slide),
+        width: mix(mix(start.width, edge.width, reach), end.width, spread),
+        height: mix(mix(start.height, 70, reach), end.height, spread),
+        liquid: mix(start.liquid, 1, reach) * (1 - spread),
+        angle: mix(start.angle, 0, reach),
+        direction: mix(start.direction ?? direction, direction, reach),
+      };
+    }
+
+    function flowAcrossScreen(start, end, time, travel) {
+      const swell = smooth(clampUnit(time / .34));
+      const settle = 1 - smooth(clampUnit((time - .65) / .35));
+      const liquid = mix(start.liquid, 1, swell) * settle;
+      const tilt = Math.atan2(start.x - end.x, end.y - start.y) * 180 / Math.PI;
+      return {
+        x: mix(start.x, end.x, travel) + Math.sin(Math.PI * travel) * 15,
+        y: mix(start.y, end.y, travel),
+        width: mix(mix(start.width, end.width, travel), 63, swell * settle),
+        height: mix(mix(start.height, end.height, travel), 106, swell * settle),
+        liquid,
+        angle: mix(start.angle, tilt * liquid, swell),
+      };
     }
 
     function flowDownload(target) {
@@ -399,11 +435,14 @@
       const initialFont = parseFloat(getComputedStyle(activeDownload).fontSize);
       const finalFont = parseFloat(getComputedStyle(target).fontSize);
       const visible = from.y + from.height / 2 > 6 && from.y - from.height / 2 < innerHeight - 6;
+      const edge = edgeMotion.matches ? downloadEdge() : null;
+      const direction = target === dock ? 1 : -1;
       // On a very fast scroll the original button can already be outside the viewport.
       const start = streamShape ?? (visible ? { ...from, liquid: 0, angle: 0, corner: initialCorner, font: initialFont } : {
-        ...to, y: to.y + 20, width: 76, height: 72, liquid: .85, angle: 0, corner: finalCorner, font: finalFont,
+        ...to, x: edge?.x ?? to.x, y: to.y + 20, width: edge?.width ?? 76, height: 72,
+        liquid: .85, angle: 0, direction, corner: finalCorner, font: finalFont,
       });
-      const travelTime = visible ? duration : 670;
+      const travelTime = visible ? duration : 470;
       const startTime = performance.now();
       stream.hidden = false;
       activateDownload(stream);
@@ -418,17 +457,11 @@
         }
         const end = downloadBox(target);
         const travel = smooth(time);
-        const swell = smooth(clampUnit(time / .34));
-        const settle = 1 - smooth(clampUnit((time - .65) / .35));
-        const liquid = mix(start.liquid, 1, swell) * settle;
-        const tilt = Math.atan2(start.x - end.x, end.y - start.y) * 180 / Math.PI;
+        const path = edge
+          ? flowAlongEdge(start, end, downloadEdge(), time, direction)
+          : flowAcrossScreen(start, end, time, travel);
         streamShape = {
-          x: mix(start.x, end.x, travel) + Math.sin(Math.PI * travel) * 15,
-          y: mix(start.y, end.y, travel),
-          width: mix(mix(start.width, end.width, travel), 63, swell * settle),
-          height: mix(mix(start.height, end.height, travel), 106, swell * settle),
-          liquid,
-          angle: mix(start.angle, tilt * liquid, swell),
+          ...path,
           corner: mix(start.corner, finalCorner, travel),
           font: mix(start.font, finalFont, travel),
         };
