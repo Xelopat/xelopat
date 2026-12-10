@@ -1,4 +1,16 @@
 {
-  "versionCode": 87,
-  "versionName": "0.18.56"
+  "notes": {
+    "ru": [
+      "Настройки библиотеки стали короче. Настройки серий, групп и копий теперь в разделе «Вид библиотеки».",
+      "Результат проверки обновлений показывается в разделе «О приложении».",
+      "Можно посмотреть, что изменилось в установленной или доступной версии."
+    ],
+    "en": [
+      "Library settings are shorter. Series, groups, and copies are now under Library layout.",
+      "The update check shows its result in About the app.",
+      "You can read what changed in the installed or available version."
+    ]
+  },
+  "versionCode": 88,
+  "versionName": "0.18.57"
 }
